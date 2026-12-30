@@ -144,26 +144,26 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 - **Reselect Pages** (post-Phase-8 enhancement): a form's extracted page range can be changed after the fact via the "Reselect Pages" button in the form editor toolbar.
 
 ### Current phase
-**Phase 14 — Polish & Hardening** is in progress. Phase 13 archive is complete.
+**Phase 14 — Polish & Hardening** is in progress. The security, backup, deployment, and responsive-hardening work is implemented and verified; the broader error-handling/validation review remains.
 
-| Phase | Name                                                  | Implementation | Testing     |
-|-------|-------------------------------------------------------|----------------|-------------|
-| 0     | Scaffolding                                           | ✅ Complete    | ✅ Complete |
-| 1     | Auth & Roles                                          | ✅ Complete    | ✅ Complete |
-| 2     | Core Layout & Navigation                              | ✅ Complete    | ✅ Complete |
-| 3     | Tender Intake & Feasibility                           | ✅ Complete    | ✅ Complete |
-| 4     | AI Checklist Extraction (Gemini + Ollama, multi-role) | ✅ Complete    | ✅ Complete |
-| 5     | Document Gathering & My Tasks                         | ✅ Complete    | ✅ Complete |
-| 6     | Company Documents, Profile & My Documents             | ✅ Complete    | ✅ Complete |
-| 7     | Form Filling Engine                                   | ✅ Complete    | ✅ Complete |
-| 8     | Signatures & Stamps                                   | ✅ Complete    | ✅ Complete |
-| 9     | Document Assembly & Ordering                          | ✅ Complete    | ✅ Complete |
-| 10    | Page Serialization                                    | ✅ Complete    | ✅ Complete |
-| 11    | Final Submission                                      | ✅ Complete    | ✅ Complete |
-| 12    | Email Alerts                                          | ✅ Complete    | ✅ Complete |
-| 13    | Past Tenders & Audit Archive                          | ✅ Complete    | ✅ Complete |
-| 14    | Polish & Hardening                                    | 🔄 In progress | ⏳ Pending  |
-| 15    | WhatsApp Alerts                                       | ⏳ Pending     | ⏳ Pending  |
+| Phase | Name                                                  | Implementation | Testing        |
+|-------|-------------------------------------------------------|----------------|----------------|
+| 0     | Scaffolding                                           | ✅ Complete    | ✅ Complete    |
+| 1     | Auth & Roles                                          | ✅ Complete    | ✅ Complete    |
+| 2     | Core Layout & Navigation                              | ✅ Complete    | ✅ Complete    |
+| 3     | Tender Intake & Feasibility                           | ✅ Complete    | ✅ Complete    |
+| 4     | AI Checklist Extraction (Gemini + Ollama, multi-role) | ✅ Complete    | ✅ Complete    |
+| 5     | Document Gathering & My Tasks                         | ✅ Complete    | ✅ Complete    |
+| 6     | Company Documents, Profile & My Documents             | ✅ Complete    | ✅ Complete    |
+| 7     | Form Filling Engine                                   | ✅ Complete    | ✅ Complete    |
+| 8     | Signatures & Stamps                                   | ✅ Complete    | ✅ Complete    |
+| 9     | Document Assembly & Ordering                          | ✅ Complete    | ✅ Complete    |
+| 10    | Page Serialization                                    | ✅ Complete    | ✅ Complete    |
+| 11    | Final Submission                                      | ✅ Complete    | ✅ Complete    |
+| 12    | Email Alerts                                          | ✅ Complete    | ✅ Complete    |
+| 13    | Past Tenders & Audit Archive                          | ✅ Complete    | ✅ Complete    |
+| 14    | Polish & Hardening                                    | 🔄 In progress | 🔄 In progress |
+| 15    | WhatsApp Alerts                                       | ⏳ Pending     | ⏳ Pending     |
 
 ## Environment variables
 

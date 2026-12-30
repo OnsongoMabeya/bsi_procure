@@ -878,25 +878,26 @@ node scripts/test-all-phases.js
 - Docker images rebuilt; backend and MySQL are healthy, frontend/backend ports bind only to localhost, and the DB port is not published
 - API health returns 200; security headers are present; unauthenticated file access returns 401; legacy `/uploads/` URLs return 404
 - Authenticated file delivery succeeds, a symlink targeting outside `uploads/` is rejected, and the login limiter returns 429 after ten attempts
-- Bash backup completed with non-empty, gzip-checked DB and upload archives; the archive was inspected and the temporary backup removed
-- Login page has no horizontal overflow at 320px and 390px viewport widths
+- Bash and PowerShell backup scripts completed with non-empty, verified DB and upload archives; temporary backups were removed
+- Role-based page access, sidebar visibility, and company-document management actions passed 27 browser checks across all nine roles; 27 API policy checks also passed
+- All nine temporary role accounts were soft-deactivated after testing
+- Login page has no horizontal overflow at 320px and 390px; the archive layout has no overflow at a 375px browser viewport
+- Form editor opened using an existing form at a 375px browser viewport; the modal fit the viewport and its workspace stacked vertically without horizontal overflow
+- Backup restore passed in an isolated temporary MySQL schema and uploads folder: 13 tables and 25 files restored, then both targets were removed
 
-### Remaining verification
-- PowerShell backup execution could not be tested because neither PowerShell runtime is installed in this environment
-- Restore testing remains for a separate staging deployment; no live data was overwritten
-- Role-by-role page acceptance and narrow-screen verification of authenticated archive/editor screens should be repeated with temporary role accounts before Phase 14 is marked fully complete
+### Scope note
+- The requested security, backup, deployment, role-alignment, and responsive-hardening slices are implemented and acceptance-checked. The phasing guide also lists a broader error-handling, validation, and edge-case review across all modules; that follow-up remains before Phase 14 as a whole is closed.
 
 ---
 
 ## What's next (roadmap)
 
-**Phase 14 — Polish & Hardening** is underway. The remaining pipeline is:
+Phase 14's requested hardening slice is implemented. Finish the broader error-handling and validation review before closing Phase 14; then continue with:
 
-- **Phase 14 — Polish & Hardening**: error boundaries, mobile responsiveness pass, security hardening, load testing, and deployment checklist.
 - **Phase 15 — WhatsApp Alerts**: Meta Cloud API integration, deadline/escalation cron, in-app notification bell.
 
 ### Immediate next actionable step
-Finish Phase 14 acceptance verification, then proceed to Phase 15.
+Complete Phase 14's cross-module error-handling and validation review, then proceed to Phase 15.
 
 ### Before testing Phase 8
 No CEO/Director signature or company stamp PNG assets exist yet in `company_documents`. Upload them via the **Company Documents** tab (types: "CEO Signature", "Director Signature", "Company Stamp") before opening the Sign & Stamp workspace on a flattened form.

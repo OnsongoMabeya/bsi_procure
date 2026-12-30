@@ -116,7 +116,7 @@ docker ps
 ```
 
 Expected output:
-```
+```zsh
 CONTAINER ID   IMAGE                    STATUS              PORTS
 abc123def456   bsi-tender-process-frontend   Up 2 minutes    127.0.0.1:3005->3005/tcp
 def456ghi789   bsi-tender-process-backend    Up 2 minutes    127.0.0.1:5005->5005/tcp

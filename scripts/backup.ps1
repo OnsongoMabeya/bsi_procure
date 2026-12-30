@@ -28,7 +28,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Uploaded-file archive failed' }
     & docker compose cp "backend:$uploadsTemp" $uploadsBackup
     if ($LASTEXITCODE -ne 0) { throw 'Could not copy the uploaded-file archive from the backend container' }
-    & docker compose exec -T backend tar -tzf $uploadsTemp
+    & docker compose exec -T backend sh -c "tar -tzf '$uploadsTemp' > /dev/null"
     if ($LASTEXITCODE -ne 0) { throw 'Uploaded-file archive verification failed' }
     & docker compose exec -T backend rm -f $uploadsTemp
     if ($LASTEXITCODE -ne 0) { throw 'Could not remove the temporary uploaded-file archive' }
