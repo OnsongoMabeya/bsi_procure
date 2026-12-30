@@ -19,7 +19,7 @@ const STATUS_COLORS = {
 };
 
 export default function PastTendersPage() {
-  const { token } = useAuth();
+  const { user, token } = useAuth();
   const [tenders, setTenders] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -138,14 +138,14 @@ export default function PastTendersPage() {
             <p style={styles.muted}>Loading tender history…</p>
           ) : !selected ? (
             <div style={styles.empty}>Select a tender to view its complete history.</div>
-          ) : <TenderHistory selected={selected} />}
+          ) : <TenderHistory selected={selected} canViewAuditLog={['ADMIN', 'FL', 'INFO'].includes(user?.role)} />}
         </div>
       </div>
     </Layout>
   );
 }
 
-function TenderHistory({ selected }) {
+function TenderHistory({ selected, canViewAuditLog }) {
   const tender = selected.tender;
   const checklist = [...(selected.checklist || [])].sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
 
@@ -217,17 +217,19 @@ function TenderHistory({ selected }) {
         )) : <p style={styles.muted}>No submission record.</p>}
       </Section>
 
-      <Section title={`Audit log (${selected.auditLog?.length || 0})`}>
-        {selected.auditLog?.length ? selected.auditLog.map((log) => (
-          <div key={log.id} style={styles.historyRow}>
-            <strong>{log.action}</strong>
-            <span style={styles.muted}>
-              {log.user?.name || '—'} · {new Date(log.timestamp).toLocaleString()}
-            </span>
-            {log.metadata && <code style={styles.metadata}>{JSON.stringify(log.metadata)}</code>}
-          </div>
-        )) : <p style={styles.muted}>No audit entries.</p>}
-      </Section>
+      {canViewAuditLog && (
+        <Section title={`Audit log (${selected.auditLog?.length || 0})`}>
+          {selected.auditLog?.length ? selected.auditLog.map((log) => (
+            <div key={log.id} style={styles.historyRow}>
+              <strong>{log.action}</strong>
+              <span style={styles.muted}>
+                {log.user?.name || '—'} · {new Date(log.timestamp).toLocaleString()}
+              </span>
+              {log.metadata && <code style={styles.metadata}>{JSON.stringify(log.metadata)}</code>}
+            </div>
+          )) : <p style={styles.muted}>No audit entries.</p>}
+        </Section>
+      )}
     </div>
   );
 }

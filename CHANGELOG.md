@@ -850,11 +850,15 @@ node scripts/test-all-phases.js
 - `GET /api/tenders/:id/archive-detail` — complete tender history with checklist, submissions, users, and audit log
 - Filterable Past Tenders UI with tender selection and detail/history panel
 - Past Tenders navigation restricted to CEO, GM, FL, INFO, HOT, and ADMIN
+- Audit details in archive responses and UI are limited to ADMIN, FL, and INFO, consistent with the audit-log endpoint
 
 ### Verification
 - Frontend production build passes
 - Docker backend and frontend rebuild and health checks pass
 - Live archive list, combined search/status filter, date filter, submitted-tender detail, and audit filtering were verified
+- API role acceptance tests passed for all nine roles across 123 checks; temporary test accounts were deactivated after testing
+- Browser navigation and direct-route access checked for all nine roles across eight protected pages (72 checks)
+- Spec comparison found existing role-scope differences to resolve in Phase 14: My Tasks currently includes GM/ADMIN; Company Documents is limited to ADMIN/FL/INFO; Submissions is limited to FL/INFO/ADMIN
 
 ---
 

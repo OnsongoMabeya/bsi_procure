@@ -254,12 +254,14 @@ router.get('/:id/archive-detail', requireRole('CEO', 'GM', 'FL', 'INFO', 'HOT', 
     });
     if (!tender) return res.status(404).json({ error: 'Tender not found' });
 
-    const auditLog = await AuditLog.findAll({
-      where: { tender_id: tender.id },
-      include: [{ model: User, as: 'user', attributes: ['id', 'name', 'role'] }],
-      order: [['timestamp', 'DESC']],
-      limit: 500,
-    });
+    const auditLog = ['ADMIN', 'FL', 'INFO'].includes(req.user.role)
+      ? await AuditLog.findAll({
+        where: { tender_id: tender.id },
+        include: [{ model: User, as: 'user', attributes: ['id', 'name', 'role'] }],
+        order: [['timestamp', 'DESC']],
+        limit: 500,
+      })
+      : [];
 
     res.json({ tender, checklist: tender.checklistItems || [], submissions: tender.submissions || [], auditLog });
   } catch (err) {
