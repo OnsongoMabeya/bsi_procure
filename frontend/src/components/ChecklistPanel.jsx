@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import FormEditor from './FormEditor';
+import { ProtectedFileLink } from './ProtectedFile';
 
 const CAN_EDIT = ['FL', 'INFO', 'ADMIN'];
 const CAN_SCAN = ['FL', 'INFO', 'ADMIN'];
@@ -437,7 +438,7 @@ export default function ChecklistPanel({ tender, onTenderUpdate }) {
                       {item.notes && <div style={s.itemNotes}>{item.notes}</div>}
                       {item.uploaded_document_path && (
                         <div style={s.fileLine}>
-                          <a href={`${window.location.origin}/${item.uploaded_document_path}`} target="_blank" rel="noreferrer" style={s.fileLink}>📎 {item.uploaded_document_name}</a>
+                          <ProtectedFileLink filePath={item.uploaded_document_path} style={s.fileLink}>📎 {item.uploaded_document_name}</ProtectedFileLink>
                           <span style={s.fileMeta}>by {item.uploader?.name} • {new Date(item.uploaded_at).toLocaleString()}</span>
                         </div>
                       )}

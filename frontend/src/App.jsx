@@ -27,7 +27,7 @@ export default function App() {
             <ProtectedRoute roles={ALL_ROLES}><DashboardPage /></ProtectedRoute>
           } />
           <Route path="/tasks" element={
-            <ProtectedRoute roles={['GM','FL','FIN','TECH','INFO','IT','HOT','ADMIN']}><MyTasksPage /></ProtectedRoute>
+            <ProtectedRoute roles={['FL','FIN','TECH','INFO','IT','HOT']}><MyTasksPage /></ProtectedRoute>
           } />
           <Route path="/tenders" element={
             <ProtectedRoute roles={ALL_ROLES}><TendersPage /></ProtectedRoute>
@@ -42,10 +42,10 @@ export default function App() {
             <ProtectedRoute roles={['ADMIN','FL','INFO']}><CompanyProfilePage /></ProtectedRoute>
           } />
           <Route path="/company-documents" element={
-            <ProtectedRoute roles={['ADMIN','FL','INFO']}><CompanyDocumentsPage /></ProtectedRoute>
+            <ProtectedRoute roles={ALL_ROLES}><CompanyDocumentsPage /></ProtectedRoute>
           } />
           <Route path="/submissions" element={
-            <ProtectedRoute roles={['FL','INFO','ADMIN']}><SubmissionsPage /></ProtectedRoute>
+            <ProtectedRoute roles={['CEO','GM','FL','INFO','HOT','ADMIN']}><SubmissionsPage /></ProtectedRoute>
           } />
           <Route path="/past-tenders" element={
             <ProtectedRoute roles={['CEO','GM','FL','INFO','HOT','ADMIN']}><PastTendersPage /></ProtectedRoute>

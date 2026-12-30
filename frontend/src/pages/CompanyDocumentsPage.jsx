@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 
 const DOC_TYPES = [
   { value: 'certificate_of_incorporation', label: 'Certificate of Incorporation' },
@@ -139,8 +140,6 @@ export default function CompanyDocumentsPage() {
     }
   };
 
-  const fileUrl = (p) => `${window.location.origin}/${p}`;
-
   const expiringAlerts = docs.filter((d) => {
     const days = daysUntilExpiry(d.expiry_date);
     return days !== null && days <= 30;
@@ -234,9 +233,9 @@ export default function CompanyDocumentsPage() {
 
               <div style={s.cardActions}>
                 {doc.file_path && (
-                  <a href={fileUrl(doc.file_path)} target="_blank" rel="noreferrer" style={s.docLink}>
+                  <ProtectedFileLink filePath={doc.file_path} style={s.docLink}>
                     📎 {doc.file_name}
-                  </a>
+                  </ProtectedFileLink>
                 )}
                 {!doc.file_path && <span style={s.muted}>No file uploaded</span>}
 
@@ -276,7 +275,7 @@ export default function CompanyDocumentsPage() {
                       <tbody>
                         {(versions[doc.id] || []).map((v) => (
                           <tr key={v.id}>
-                            <td style={s.td}><a href={fileUrl(v.file_path)} target="_blank" rel="noreferrer" style={s.docLink}>{v.file_name}</a></td>
+                            <td style={s.td}><ProtectedFileLink filePath={v.file_path} style={s.docLink}>{v.file_name}</ProtectedFileLink></td>
                             <td style={s.td}>{v.expiry_date ? new Date(v.expiry_date).toLocaleDateString() : '—'}</td>
                             <td style={s.td}>{v.uploader?.name} <span style={s.muted}>({v.uploader?.role})</span></td>
                             <td style={s.td}>{new Date(v.created_at).toLocaleString()}</td>

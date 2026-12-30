@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 
-const SUBMISSION_ROLES = ['FL', 'INFO', 'ADMIN'];
+const SUBMISSION_ROLES = ['CEO', 'GM', 'FL', 'INFO', 'HOT', 'ADMIN'];
 
 export default function SubmissionsPage() {
   const { user, token } = useAuth();
@@ -19,7 +19,7 @@ export default function SubmissionsPage() {
   const fetchSubmissions = async () => {
     try {
       setLoading(true);
-      const res = await fetch('http://localhost:5005/api/tenders', {
+      const res = await fetch('/api/tenders', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch tenders');
@@ -28,7 +28,7 @@ export default function SubmissionsPage() {
       const allSubmissions = [];
       for (const tender of tenders) {
         try {
-          const statusRes = await fetch(`http://localhost:5005/api/tenders/${tender.id}/submission/status`, {
+          const statusRes = await fetch(`/api/tenders/${tender.id}/submission/status`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           if (statusRes.ok) {
@@ -67,7 +67,7 @@ export default function SubmissionsPage() {
         <div style={s.container}>
           <h1 style={s.title}>📤 Submissions</h1>
           <div style={s.restricted}>
-            <p>Access restricted to FL, INFO, and ADMIN roles.</p>
+            <p>Access restricted to CEO, GM, FL, INFO, HOT, and ADMIN roles.</p>
           </div>
         </div>
       </Layout>

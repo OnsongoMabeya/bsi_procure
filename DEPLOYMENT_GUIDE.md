@@ -57,17 +57,21 @@ cd bsi_procure
 
 ### Step 2: Configure Environment Variables
 
-Copy the example environment file and fill in your secrets:
+Copy the example environment file for Compose interpolation and the backend:
 
 ```bash
+cp backend/.env.example .env
 cp backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` with your actual values:
+Set unique, strong values for `DB_USER`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`,
+and `JWT_SECRET` in both files, and keep the copies synchronized. Do not
+commit either `.env` file. Compose reads the project-root `.env` for its
+required database variables; the backend container reads `backend/.env`.
+Compose sets `DB_HOST=mysql` for the backend.
 
 ```env
 # Database
-DB_HOST=mysql
 DB_PORT=3306
 DB_NAME=bsi_procurement
 DB_USER=bsi_user
@@ -96,8 +100,6 @@ SMTP_USER=<YOUR_EMAIL>
 SMTP_PASSWORD=<YOUR_APP_PASSWORD>
 SMTP_FROM=noreply@bsint.net
 
-# Frontend
-VITE_API_URL=http://localhost:5005
 ```
 
 ### Step 3: Build and Start Containers
@@ -116,9 +118,9 @@ docker ps
 Expected output:
 ```
 CONTAINER ID   IMAGE                    STATUS              PORTS
-abc123def456   bsi-tender-process-frontend   Up 2 minutes    0.0.0.0:3005->3005/tcp
-def456ghi789   bsi-tender-process-backend    Up 2 minutes    0.0.0.0:5005->5005/tcp
-ghi789jkl012   mysql:8.0                     Up 3 minutes    0.0.0.0:3306->3306/tcp
+abc123def456   bsi-tender-process-frontend   Up 2 minutes    127.0.0.1:3005->3005/tcp
+def456ghi789   bsi-tender-process-backend    Up 2 minutes    127.0.0.1:5005->5005/tcp
+ghi789jkl012   mysql:8.0                     Up 3 minutes    (not published on the host)
 jkl012mno345   bsi-tender-process-ollama     Up 2 minutes    (no ports)
 ```
 
@@ -147,8 +149,8 @@ Expected response:
 ```json
 {
   "status": "ok",
-  "database": "connected",
-  "timestamp": "2026-08-26T12:00:00Z"
+  "message": "BSI Procurement API",
+  "db": "ok"
 }
 ```
 
@@ -248,39 +250,60 @@ sudo apt-get install certbot python3-certbot-nginx
 sudo certbot certonly --nginx -d bsi-procurement.example.com
 ```
 
-### Database Backup
+### Database and Upload Backups
 
-**Automated daily backup:**
+Back up both MySQL and the backend uploads volume. Store backups outside the
+Docker data volume, on protected storage with sufficient free space. The
+included scripts create timestamped backup folders, verify output files,
+restrict Unix file permissions, and retain 30 days by default.
 
-Create `/usr/local/bin/backup-bsi-db.sh`:
+**Linux/macOS host:**
 
 ```bash
-#!/bin/bash
-BACKUP_DIR="/backups/bsi-procurement"
-DATE=$(date +%Y%m%d_%H%M%S)
-
-mkdir -p $BACKUP_DIR
-
-# Backup MySQL
-docker-compose exec -T mysql mysqldump -u root -p${DB_ROOT_PASSWORD} ${DB_NAME} | gzip > $BACKUP_DIR/db_${DATE}.sql.gz
-
-# Backup uploads
-tar -czf $BACKUP_DIR/uploads_${DATE}.tar.gz /var/lib/docker/volumes/bsi_procurement_uploads_data/_data
-
-# Keep only last 30 days
-find $BACKUP_DIR -name "*.gz" -mtime +30 -delete
-
-echo "Backup completed: $BACKUP_DIR"
+chmod +x scripts/backup.sh
+BACKUP_DIR=/backups/bsi-procurement ./scripts/backup.sh
 ```
 
-Make it executable and add to crontab:
+Schedule the script daily at 2 AM with the host's task scheduler, using the
+repository directory as its working context. For cron:
+
+```cron
+0 2 * * * cd /path/to/bsi_procure && BACKUP_DIR=/backups/bsi-procurement ./scripts/backup.sh
+```
+
+**Windows Server with PowerShell:**
+
+```powershell
+$env:BACKUP_DIR = 'D:\BSI-Backups'
+.\scripts\backup.ps1
+```
+
+Run it daily using Task Scheduler under an account allowed to run Docker
+Compose and write to the protected backup destination. Set
+`BACKUP_RETENTION_DAYS` to override the 30-day default.
+
+**Restore procedure (test on a separate/staging deployment first):**
+
 ```bash
-chmod +x /usr/local/bin/backup-bsi-db.sh
+gzip -dc /path/to/backup/database.sql.gz |
+  docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --user=root "$MYSQL_DATABASE"'
 
-# Add to crontab (daily at 2 AM)
-crontab -e
-# Add: 0 2 * * * /usr/local/bin/backup-bsi-db.sh
+gzip -dc /path/to/backup/uploads.tar.gz |
+  docker compose exec -T backend tar -xzf - -C /app
 ```
+
+The PowerShell script stores an uncompressed `database.sql`. Copy it into the
+MySQL container and restore it there:
+
+```powershell
+docker compose cp .\database.sql mysql:/tmp/bsi-restore.sql
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --user=root "$MYSQL_DATABASE" < /tmp/bsi-restore.sql'
+docker compose cp .\uploads.tar.gz backend:/tmp/bsi-uploads.tar.gz
+docker compose exec -T backend tar -xzf /tmp/bsi-uploads.tar.gz -C /app
+```
+
+Validate a restore regularly; successful backup creation alone does not prove
+that a backup is restorable.
 
 ### Monitoring & Logs
 
@@ -409,8 +432,7 @@ docker system df
 # Clean up unused images/volumes
 docker system prune -a
 
-# Remove old backups
-rm -rf /backups/bsi-procurement/*.gz
+# Use the backup scripts' retention setting; avoid manually deleting unknown files.
 ```
 
 ---
@@ -428,6 +450,9 @@ rm -rf /backups/bsi-procurement/*.gz
 - [ ] Use environment variables for all secrets (never hardcode)
 - [ ] Restrict database access to backend container only
 - [ ] Enable audit logging (already built-in)
+- [ ] Keep MySQL and application ports unavailable from the public network; expose HTTPS only through the reverse proxy
+- [ ] Verify uploaded documents require an authenticated request
+- [ ] Test database and upload restoration before production use
 
 ---
 
@@ -486,13 +511,11 @@ docker-compose logs ollama
 
 ## Next Steps
 
-1. ✅ Deploy to server
-2. ✅ Configure domain and SSL
-3. ✅ Set up automated backups
-4. ✅ Configure monitoring
-5. ⏳ Phase 12: WhatsApp Alerts (requires Meta API setup)
-6. ⏳ Phase 13: Past Tenders & Audit Archive
-7. ⏳ Phase 14: Polish & Hardening
+1. Configure the production domain and HTTPS reverse proxy
+2. Schedule backups to protected external storage and perform a restore test
+3. Configure monitoring and alerting
+4. Complete Phase 14 security, deployment, and responsiveness acceptance
+5. Continue with the remaining Phase 15 WhatsApp integration
 
 ---
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import { useAuth } from '../context/AuthContext';
+import { ProtectedImage } from './ProtectedFile';
+import { fetchProtectedFileBytes } from '../utils/protectedFiles';
 
 GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
@@ -61,7 +63,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
       const data = await request(`/tenders/${tenderId}/checklist/${itemId}`);
       setForm(data);
       if (data.template) {
-        const pdf = await getDocument(`/${data.template.file_path}`).promise;
+        const pdf = await getDocument({ data: await fetchProtectedFileBytes(data.template.file_path, token) }).promise;
         setPageCount(pdf.numPages);
       }
     } catch (err) {
@@ -79,7 +81,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
     const render = async () => {
       setRendering(true);
       try {
-        const pdf = await getDocument(`/${form.template.file_path}`).promise;
+        const pdf = await getDocument({ data: await fetchProtectedFileBytes(form.template.file_path, token) }).promise;
         const pdfPage = await pdf.getPage(pageNumber + 1);
         const viewport = pdfPage.getViewport({ scale: 1.45 });
         const canvas = canvasRef.current;
@@ -96,7 +98,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
     };
     render();
     return () => { cancelled = true; };
-  }, [form?.template?.file_path, pageNumber]);
+  }, [form?.template?.file_path, pageNumber, token]);
 
   const uploadTemplate = async (event) => {
     const file = event.target.files?.[0];
@@ -184,7 +186,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
     setArmedAssetId(null);
     await Promise.all([loadSignatureAssets(), loadAuditTrail()]);
     try {
-      const pdf = await getDocument(`/${filePath}`).promise;
+      const pdf = await getDocument({ data: await fetchProtectedFileBytes(filePath, token) }).promise;
       setSignPdf(pdf);
       setSignPageCount(pdf.numPages);
       setSignPageNumber(0);
@@ -310,7 +312,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
     setExtractMode(true);
     setError('');
     try {
-      const pdf = await getDocument(`/${tenderDocumentPath}`).promise;
+      const pdf = await getDocument({ data: await fetchProtectedFileBytes(tenderDocumentPath, token) }).promise;
       setTenderPdf(pdf);
       setTenderPageCount(pdf.numPages);
       setExtractStart(1);
@@ -388,7 +390,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
   if (loading) return <div style={styles.state}>Loading form editor…</div>;
 
   return (
-    <section style={styles.modal}>
+    <section className="form-editor-modal" style={styles.modal}>
       <header style={styles.header}>
         <div>
           <h2 style={styles.title}>{form?.item?.form_reference || 'Tender Form'} — {form?.item?.name}</h2>
@@ -401,8 +403,8 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
       {message && <div style={styles.message}>{message}</div>}
 
       {signMode ? (
-        <div style={styles.workspace}>
-          <aside style={styles.panel}>
+        <div className="form-editor-workspace" style={styles.workspace}>
+          <aside className="form-editor-panel" style={styles.panel}>
             <div style={styles.autofillHeader}>Signature &amp; Stamp Assets</div>
             {signAssetsError && <div style={styles.error}>{signAssetsError}</div>}
             {signAssets.length === 0 ? (
@@ -416,7 +418,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
                     style={{ ...styles.assetThumb, borderColor: armedAssetId === asset.id ? '#153E90' : '#e2e8f0' }}
                     title={asset.label}
                   >
-                    <img src={`/${asset.file_path}`} alt={asset.label} style={styles.assetImg} />
+                    <ProtectedImage filePath={asset.file_path} alt={asset.label} style={styles.assetImg} />
                     <span style={styles.thumbLabel}>{asset.label}</span>
                   </button>
                 ))}
@@ -451,7 +453,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
             )}
           </aside>
 
-          <div style={styles.viewerWrap}>
+          <div className="form-editor-viewer" style={styles.viewerWrap}>
             <div style={styles.toolbar}>
               <button disabled={signPageNumber === 0} onClick={() => setSignPageNumber((p) => p - 1)} style={styles.secondary}>← Previous</button>
               <span>Page {signPageNumber + 1} of {signPageCount}</span>
@@ -459,7 +461,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
               <button disabled={signing || placements.length === 0} onClick={confirmSignatures} style={styles.primary}>{signing ? 'Saving…' : 'Confirm & Flatten Signatures'}</button>
               <button onClick={() => { setSignMode(false); onSaved?.(form); }} style={styles.secondary}>Done</button>
             </div>
-            <div style={styles.canvasScroll}>
+            <div className="form-editor-canvas-scroll" style={styles.canvasScroll}>
               <div ref={signFrameRef} style={styles.canvasFrame} onClick={placeAsset}>
                 <canvas ref={signCanvasRef} style={styles.canvas} />
                 {placements.filter((p) => p.page === signPageNumber).map((p) => (
@@ -469,7 +471,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
                     onClick={(e) => e.stopPropagation()}
                     style={{ ...styles.placement, left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.width * 100}%`, height: `${p.height * 100}%` }}
                   >
-                    <img src={`/${p.file_path}`} alt={p.label} style={styles.placementImg} />
+                    <ProtectedImage filePath={p.file_path} alt={p.label} style={styles.placementImg} />
                     <div onMouseDown={beginDrag(p.id, 'resize')} style={styles.resizeHandle} />
                   </div>
                 ))}
@@ -487,13 +489,13 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
                 <h4 style={{ margin: '0 0 6px', color: '#153E90' }}>Extract pages from the tender PDF</h4>
                 <p style={styles.subtitle}>Select the first and last page of this form inside the uploaded tender document.</p>
                 <div style={styles.extractLayout}>
-                  <div style={styles.previewBox}>
+                  <div className="form-editor-preview-box" style={styles.previewBox}>
                     <div style={styles.previewLabel}>Preview of first selected page ({extractStart})</div>
                     <div style={styles.previewFrame}>
                       <canvas ref={previewCanvasRef} style={styles.previewCanvas} />
                     </div>
                   </div>
-                  <div style={styles.extractRight}>
+                  <div className="form-editor-extract-right" style={styles.extractRight}>
                     <div style={styles.extractControls}>
                       <label style={styles.extractLabel}>Start page
                         <input type="number" min={1} max={tenderPageCount || 1} value={extractStart} onChange={(e) => setExtractStart(Math.min(Math.max(1, Number(e.target.value) || 1), extractEnd))} style={styles.extractInput} />
@@ -540,8 +542,8 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
           ) : <p style={styles.error}>Ask FL or INFO to add a blank PDF template for this form.</p>}
         </div>
       ) : (
-        <div style={styles.workspace}>
-          <aside style={styles.panel}>
+        <div className="form-editor-workspace" style={styles.workspace}>
+          <aside className="form-editor-panel" style={styles.panel}>
             <label style={styles.label}>Text to place</label>
             <textarea value={activeText} onChange={(e) => setActiveText(e.target.value)} style={styles.textarea} placeholder="Type a value, then click the form" />
             <label style={styles.label}>Font size</label>
@@ -565,7 +567,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
             </div>
           </aside>
 
-          <div style={styles.viewerWrap}>
+          <div className="form-editor-viewer" style={styles.viewerWrap}>
             <div style={styles.toolbar}>
               <button disabled={pageNumber === 0} onClick={() => setPageNumber((p) => p - 1)} style={styles.secondary}>← Previous</button>
               <span>Page {pageNumber + 1} of {pageCount}</span>
@@ -578,7 +580,7 @@ export default function FormEditor({ tenderId, itemId, onClose, onSaved }) {
                 <button onClick={() => openSignMode(form.item.uploaded_document_path)} style={styles.secondary}>Sign &amp; Stamp →</button>
               )}
             </div>
-            <div style={styles.canvasScroll}>
+            <div className="form-editor-canvas-scroll" style={styles.canvasScroll}>
               <div style={styles.canvasFrame} onClick={addField}>
                 {rendering && <div style={styles.rendering}>Rendering…</div>}
                 <canvas ref={canvasRef} style={styles.canvas} />

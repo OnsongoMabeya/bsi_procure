@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { ProtectedFileLink } from './ProtectedFile';
 
 const ORDER_ROLES = ['FL', 'INFO', 'ADMIN'];
 
@@ -145,7 +146,7 @@ export default function AssemblyPanel({ tender, onTenderUpdate }) {
                 </div>
                 <div style={s.cardMeta}>
                   {doc.uploaded_document_path ? (
-                    <a href={`/${doc.uploaded_document_path}`} target="_blank" rel="noreferrer" style={s.fileLink}>📎 {doc.uploaded_document_name}</a>
+                    <ProtectedFileLink filePath={doc.uploaded_document_path} style={s.fileLink}>📎 {doc.uploaded_document_name}</ProtectedFileLink>
                   ) : <span style={s.mutedSmall}>No file</span>}
                   <span style={s.mutedSmall}>
                     {doc.page_count != null ? `${doc.page_count} page${doc.page_count !== 1 ? 's' : ''}` : 'page count n/a (counted as 1)'} · starts at page {doc.start_page}
@@ -169,7 +170,7 @@ export default function AssemblyPanel({ tender, onTenderUpdate }) {
         <div style={s.tocBox}>
           <div style={s.tocHeader}>
             <span style={s.tocTitle}>Table of Contents</span>
-            <a href={`/${toc.toc_path}`} target="_blank" rel="noreferrer" style={s.btnSecondary}>Open TOC PDF</a>
+            <ProtectedFileLink filePath={toc.toc_path} style={s.btnSecondary}>Open TOC PDF</ProtectedFileLink>
           </div>
           <table style={s.tocTable}>
             <thead>

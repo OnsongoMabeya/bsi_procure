@@ -26,7 +26,7 @@ export default function LoginPage() {
 
   return (
     <div style={styles.page}>
-      <div style={styles.card}>
+      <div className="login-card" style={styles.card}>
         <div style={styles.logoBlock}>
           <div style={styles.logoCircle}>BSI</div>
           <h1 style={styles.title}>BSI Procurement</h1>

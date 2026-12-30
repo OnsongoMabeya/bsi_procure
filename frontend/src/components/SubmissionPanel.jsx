@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { downloadProtectedFile } from '../utils/protectedFiles';
 
 const SUBMISSION_ROLES = ['FL', 'INFO', 'ADMIN'];
 
@@ -161,7 +162,7 @@ export default function SubmissionPanel({ tender, onRefresh }) {
   const fetchStatus = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`http://localhost:5005/api/tenders/${tender.id}/submission/status`, {
+      const res = await fetch(`/api/tenders/${tender.id}/submission/status`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch submission status');
@@ -179,16 +180,14 @@ export default function SubmissionPanel({ tender, onRefresh }) {
     try {
       setSubmitting(true);
       setError('');
-      const res = await fetch(`http://localhost:5005/api/tenders/${tender.id}/submission/merge-pdf`, {
+      const res = await fetch(`/api/tenders/${tender.id}/submission/merge-pdf`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to merge PDF');
       const data = await res.json();
       setSuccess(`PDF merged: ${data.file_name}`);
-      setTimeout(() => {
-        window.location.href = `http://localhost:5005/${data.file_path}`;
-      }, 1000);
+      await downloadProtectedFile(data.file_path, data.file_name, token);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -200,16 +199,14 @@ export default function SubmissionPanel({ tender, onRefresh }) {
     try {
       setSubmitting(true);
       setError('');
-      const res = await fetch(`http://localhost:5005/api/tenders/${tender.id}/submission/create-zip`, {
+      const res = await fetch(`/api/tenders/${tender.id}/submission/create-zip`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to create ZIP');
       const data = await res.json();
       setSuccess(`ZIP created: ${data.file_name}`);
-      setTimeout(() => {
-        window.location.href = `http://localhost:5005/${data.file_path}`;
-      }, 1000);
+      await downloadProtectedFile(data.file_path, data.file_name, token);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -230,7 +227,7 @@ export default function SubmissionPanel({ tender, onRefresh }) {
     try {
       setSubmitting(true);
       setError('');
-      const res = await fetch(`http://localhost:5005/api/tenders/${tender.id}/submission/mark-submitted`, {
+      const res = await fetch(`/api/tenders/${tender.id}/submission/mark-submitted`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

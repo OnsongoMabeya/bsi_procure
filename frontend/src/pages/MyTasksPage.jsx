@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import FormEditor from '../components/FormEditor';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 
 const CATEGORY_LABELS = {
   company_standing: 'Company Standing',
@@ -216,7 +217,7 @@ export default function MyTasksPage() {
                     )}
                     {item.uploaded_document_path && (
                       <div style={s.fileLine}>
-                        <a href={`${window.location.origin}/${item.uploaded_document_path}`} target="_blank" rel="noreferrer" style={s.fileLink}>📎 {item.uploaded_document_name}</a>
+                        <ProtectedFileLink filePath={item.uploaded_document_path} style={s.fileLink}>📎 {item.uploaded_document_name}</ProtectedFileLink>
                         <span style={s.fileMeta}>by {item.uploader?.name} • {new Date(item.uploaded_at).toLocaleString()}</span>
                       </div>
                     )}

@@ -5,6 +5,7 @@ import ChecklistPanel from '../components/ChecklistPanel';
 import AssemblyPanel from '../components/AssemblyPanel';
 import SerializationPanel from '../components/SerializationPanel';
 import SubmissionPanel from '../components/SubmissionPanel';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 import { useAuth } from '../context/AuthContext';
 
 const CAN_APPROVE = ['GM', 'HOT'];
@@ -189,15 +190,13 @@ export default function TenderDetailPage() {
           {tender.uploaded_document_name && tender.uploaded_document_path && (
             <div style={s.metaItem}>
               <span style={s.metaLabel}>Uploaded Document</span>
-              <a
+              <ProtectedFileLink
+                filePath={tender.uploaded_document_path}
                 style={{ ...s.metaValue, color: 'var(--bsi-accent)', fontWeight: 600, wordBreak: 'break-all' }}
-                href={`${window.location.origin}/uploads/tenders/${tender.uploaded_document_path.split(/[\\/]/).pop()}`}
-                target="_blank"
-                rel="noreferrer"
                 download={tender.uploaded_document_name}
               >
                 📎 {tender.uploaded_document_name}
-              </a>
+              </ProtectedFileLink>
             </div>
           )}
           {['ADMIN', 'FL', 'INFO'].includes(user?.role) && (

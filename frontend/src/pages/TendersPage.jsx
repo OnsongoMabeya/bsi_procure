@@ -97,7 +97,7 @@ export default function TendersPage() {
       {showForm && (
         <form onSubmit={handleCreate} style={styles.formCard}>
           <h3 style={styles.formTitle}>New Tender</h3>
-          <div style={styles.row}>
+          <div className="tender-form-row" style={styles.row}>
             <label style={styles.field}>
               <span style={styles.label}>Tender Name *</span>
               <input style={styles.input} required value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
@@ -107,7 +107,7 @@ export default function TendersPage() {
               <input style={styles.input} required value={form.reference_number} onChange={e => setForm(f => ({ ...f, reference_number: e.target.value }))} />
             </label>
           </div>
-          <div style={styles.row}>
+          <div className="tender-form-row" style={styles.row}>
             <label style={styles.field}>
               <span style={styles.label}>Procuring Entity *</span>
               <input style={styles.input} required value={form.procuring_entity} onChange={e => setForm(f => ({ ...f, procuring_entity: e.target.value }))} />
@@ -117,7 +117,7 @@ export default function TendersPage() {
               <input style={styles.input} type="datetime-local" required value={form.deadline} onChange={e => setForm(f => ({ ...f, deadline: e.target.value }))} />
             </label>
           </div>
-          <div style={styles.row}>
+          <div className="tender-form-row" style={styles.row}>
             <label style={styles.field}>
               <span style={styles.label}>Submission Type *</span>
               <select style={styles.input} value={form.submission_type} onChange={e => setForm(f => ({ ...f, submission_type: e.target.value }))}>
@@ -148,7 +148,7 @@ export default function TendersPage() {
           {CAN_CREATE.includes(user?.role) && <p style={{ color: 'var(--text-light)' }}>Click "+ New Tender" to add one.</p>}
         </div>
       ) : (
-        <div style={styles.grid}>
+        <div className="tenders-grid" style={styles.grid}>
           {tenders.map(t => {
             const cd = countdown(t.deadline);
             const st = STATUS_COLORS[t.status] || {};

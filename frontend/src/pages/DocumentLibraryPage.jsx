@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import FormEditor from '../components/FormEditor';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 
 const STATUS_COLORS = {
   PENDING:     { bg: '#f3f4f6', color: '#374151' },
@@ -177,8 +178,6 @@ export default function DocumentLibraryPage() {
     }
   };
 
-  const fileUrl = (path) => `${window.location.origin}/${path}`;
-
   return (
     <Layout title="My Documents">
       <div style={s.header}>
@@ -262,7 +261,7 @@ export default function DocumentLibraryPage() {
                     </div>
                   </div>
                   <div style={s.cardActions}>
-                    <a href={fileUrl(doc.file_path)} target="_blank" rel="noreferrer" style={s.docLink}>📎 {doc.file_name}</a>
+                    <ProtectedFileLink filePath={doc.file_path} style={s.docLink}>📎 {doc.file_name}</ProtectedFileLink>
                     <button style={s.btnDanger} onClick={() => handleDeletePersonal(doc.id)}>Delete</button>
                   </div>
                 </div>
@@ -321,7 +320,7 @@ export default function DocumentLibraryPage() {
                         )}
                         {item.uploaded_document_path && (
                           <div style={s.fileLine}>
-                            <a href={fileUrl(item.uploaded_document_path)} target="_blank" rel="noreferrer" style={s.fileLink}>📎 {item.uploaded_document_name}</a>
+                            <ProtectedFileLink filePath={item.uploaded_document_path} style={s.fileLink}>📎 {item.uploaded_document_name}</ProtectedFileLink>
                             <span style={s.fileMeta}>by {item.uploader?.name} • {new Date(item.uploaded_at).toLocaleString()}</span>
                           </div>
                         )}

@@ -12,7 +12,7 @@ const NAV = [
     label: 'My Tasks',
     path: '/tasks',
     icon: '✔',
-    roles: ['GM', 'FL', 'FIN', 'TECH', 'INFO', 'IT', 'HOT', 'ADMIN'],
+    roles: ['FL', 'FIN', 'TECH', 'INFO', 'IT', 'HOT'],
   },
   {
     label: 'Tenders',
@@ -36,13 +36,13 @@ const NAV = [
     label: 'Company Documents',
     path: '/company-documents',
     icon: '📁',
-    roles: ['ADMIN', 'FL', 'INFO'],
+    roles: ['CEO', 'GM', 'FL', 'FIN', 'TECH', 'INFO', 'IT', 'HOT', 'ADMIN'],
   },
   {
     label: 'Submissions',
     path: '/submissions',
     icon: '📤',
-    roles: ['FL', 'INFO', 'ADMIN'],
+    roles: ['CEO', 'GM', 'FL', 'INFO', 'HOT', 'ADMIN'],
   },
   {
     label: 'Past Tenders',
@@ -70,7 +70,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside style={styles.sidebar}>
+    <aside className="app-sidebar" style={styles.sidebar}>
       <div style={styles.logoBlock}>
         <div style={styles.logoCircle}>BSI</div>
         <div>
@@ -79,11 +79,12 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <nav style={styles.nav}>
+      <nav className="app-sidebar-nav" style={styles.nav}>
         {visible.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
+            className="app-nav-link"
             end={item.path === '/'}
             style={({ isActive }) => ({
               ...styles.navItem,
@@ -96,7 +97,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div style={styles.bottomBlock}>
+      <div className="app-sidebar-bottom" style={styles.bottomBlock}>
         <div style={styles.userInfo}>
           <div style={styles.userAvatar}>{user?.name?.[0]?.toUpperCase()}</div>
           <div>

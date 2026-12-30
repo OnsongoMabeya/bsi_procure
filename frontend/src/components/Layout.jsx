@@ -3,16 +3,16 @@ import NotificationBell from './NotificationBell';
 
 export default function Layout({ children, title }) {
   return (
-    <div style={styles.shell}>
+    <div className="app-shell" style={styles.shell}>
       <Sidebar />
-      <div style={styles.main}>
-        <header style={styles.topbar}>
+      <div className="app-main" style={styles.main}>
+        <header className="app-topbar" style={styles.topbar}>
           <h1 style={styles.pageTitle}>{title}</h1>
           <div style={styles.topbarRight}>
             <NotificationBell />
           </div>
         </header>
-        <main style={styles.content}>
+        <main className="app-content" style={styles.content}>
           {children}
         </main>
       </div>

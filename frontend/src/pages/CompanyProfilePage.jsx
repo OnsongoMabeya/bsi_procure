@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 
 const FIELD_GROUPS = [
   { title: 'Basic Information', fields: [
@@ -117,8 +118,6 @@ export default function CompanyProfilePage() {
     }
   };
 
-  const fileUrl = (path) => `${window.location.origin}/${path}`;
-
   return (
     <Layout title="Company Profile">
       <div style={s.header}>
@@ -197,7 +196,7 @@ export default function CompanyProfilePage() {
             </div>
             {profile.source_document_path ? (
               <div style={s.docRow}>
-                <a href={fileUrl(profile.source_document_path)} target="_blank" rel="noreferrer" style={s.docLink}>📎 {profile.source_document_name}</a>
+                <ProtectedFileLink filePath={profile.source_document_path} style={s.docLink}>📎 {profile.source_document_name}</ProtectedFileLink>
                 <span style={s.meta}>Version {versions.length}</span>
               </div>
             ) : (
@@ -218,7 +217,7 @@ export default function CompanyProfilePage() {
                   <tbody>
                     {versions.map(v => (
                       <tr key={v.id}>
-                        <td style={s.td}><a href={fileUrl(v.file_path)} target="_blank" rel="noreferrer" style={s.docLink}>{v.file_name}</a></td>
+                        <td style={s.td}><ProtectedFileLink filePath={v.file_path} style={s.docLink}>{v.file_name}</ProtectedFileLink></td>
                         <td style={s.td}>{v.uploader?.name} <span style={s.meta}>({v.uploader?.role})</span></td>
                         <td style={s.td}>{new Date(v.created_at).toLocaleString()}</td>
                       </tr>

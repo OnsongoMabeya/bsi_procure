@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
+import { ProtectedFileLink } from '../components/ProtectedFile';
 import { useAuth } from '../context/AuthContext';
 
 const STATUS_LABELS = {
@@ -102,8 +103,8 @@ export default function PastTendersPage() {
 
       {error && <p style={styles.error}>{error}</p>}
 
-      <div style={styles.layout}>
-        <div style={styles.list}>
+      <div className="archive-layout" style={styles.layout}>
+        <div className="archive-list" style={styles.list}>
           {loading ? (
             <p style={styles.muted}>Loading archive…</p>
           ) : tenders.length === 0 ? (
@@ -171,14 +172,9 @@ function TenderHistory({ selected, canViewAuditLog }) {
       </div>
 
       {tender.uploaded_document_name && (
-        <a
-          href={`/uploads/${tender.uploaded_document_path?.replace(/^uploads\//, '')}`}
-          target="_blank"
-          rel="noreferrer"
-          style={styles.documentLink}
-        >
+        <ProtectedFileLink filePath={tender.uploaded_document_path} style={styles.documentLink}>
           View original tender document: {tender.uploaded_document_name}
-        </a>
+        </ProtectedFileLink>
       )}
 
       <Section title={`Checklist (${checklist.length})`}>

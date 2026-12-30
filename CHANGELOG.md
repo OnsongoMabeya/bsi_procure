@@ -858,19 +858,45 @@ node scripts/test-all-phases.js
 - Live archive list, combined search/status filter, date filter, submitted-tender detail, and audit filtering were verified
 - API role acceptance tests passed for all nine roles across 123 checks; temporary test accounts were deactivated after testing
 - Browser navigation and direct-route access checked for all nine roles across eight protected pages (72 checks)
-- Spec comparison found existing role-scope differences to resolve in Phase 14: My Tasks currently includes GM/ADMIN; Company Documents is limited to ADMIN/FL/INFO; Submissions is limited to FL/INFO/ADMIN
+- Spec comparison found existing role-scope differences, addressed in Phase 14: My Tasks excludes GM/ADMIN; Company Documents is visible to all roles while management actions remain restricted; Submissions is visible to CEO/GM/FL/INFO/HOT/ADMIN, with submission creation/finalization restricted to FL/INFO/ADMIN
+
+---
+
+## Phase 14 — Polish & Hardening (in progress)
+
+### Implemented
+- Replaced public static upload serving with authenticated file delivery, including owner/admin checks for personal documents and resolved-path containment under the uploads directory
+- Added per-client login attempt throttling behind the configured single proxy, security response headers, a 1 MB JSON request limit, and database-aware health status
+- Required explicit DB secrets in Compose, removed the published MySQL port, bound app ports to localhost, and added service health dependencies
+- Added database and uploads backup scripts for Bash and PowerShell, with retention and archive checks; ignored generated backup folders
+- Updated deployment setup, restore guidance, and the Phase 14 roadmap
+- Aligned page access and navigation with the role specification; added narrow-screen styles for app navigation, forms, archive, login, and the form editor
+
+### Verification
+- Frontend production build passes (Vite reports the existing large JavaScript chunk warning)
+- Backend syntax checks, Bash backup syntax, Compose configuration, and `git diff --check` pass
+- Docker images rebuilt; backend and MySQL are healthy, frontend/backend ports bind only to localhost, and the DB port is not published
+- API health returns 200; security headers are present; unauthenticated file access returns 401; legacy `/uploads/` URLs return 404
+- Authenticated file delivery succeeds, a symlink targeting outside `uploads/` is rejected, and the login limiter returns 429 after ten attempts
+- Bash backup completed with non-empty, gzip-checked DB and upload archives; the archive was inspected and the temporary backup removed
+- Login page has no horizontal overflow at 320px and 390px viewport widths
+
+### Remaining verification
+- PowerShell backup execution could not be tested because neither PowerShell runtime is installed in this environment
+- Restore testing remains for a separate staging deployment; no live data was overwritten
+- Role-by-role page acceptance and narrow-screen verification of authenticated archive/editor screens should be repeated with temporary role accounts before Phase 14 is marked fully complete
 
 ---
 
 ## What's next (roadmap)
 
-Following the spec strictly, the next phase to implement is **Phase 14 — Polish & Hardening**. The remaining pipeline is:
+**Phase 14 — Polish & Hardening** is underway. The remaining pipeline is:
 
 - **Phase 14 — Polish & Hardening**: error boundaries, mobile responsiveness pass, security hardening, load testing, and deployment checklist.
 - **Phase 15 — WhatsApp Alerts**: Meta Cloud API integration, deadline/escalation cron, in-app notification bell.
 
 ### Immediate next actionable step
-Start **Phase 14** with validation, error handling, responsive layout, security hardening, backup procedures, and deployment verification.
+Finish Phase 14 acceptance verification, then proceed to Phase 15.
 
 ### Before testing Phase 8
 No CEO/Director signature or company stamp PNG assets exist yet in `company_documents`. Upload them via the **Company Documents** tab (types: "CEO Signature", "Director Signature", "Company Stamp") before opening the Sign & Stamp workspace on a flattened form.

@@ -40,6 +40,7 @@ lerna-debug.log*
 # Uploaded files / runtime data (future)
 /backend/uploads
 /backend/temp
+/backups/
 
 # Spec/planning documents (do not publish)
 BSI_ProcurementSystem_SpecPrompt.md

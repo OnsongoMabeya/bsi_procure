@@ -48,8 +48,10 @@ Monorepo for the BSI tender/procurement management system.
 1. Copy and fill in the backend env file:
 
    ```bash
+   cp backend/.env.example .env
    cp backend/.env.example backend/.env
-   # Edit backend/.env — set DB_USER, DB_PASSWORD, DB_ROOT_PASSWORD, JWT_SECRET, etc.
+   # Set strong DB_USER, DB_PASSWORD, DB_ROOT_PASSWORD, and JWT_SECRET in both files.
+   # Compose reads .env; the backend container reads backend/.env.
    ```
 
 2. Build and start all containers (MySQL + backend + frontend):
@@ -78,6 +80,7 @@ docker compose up --build -d    # rebuild after code changes
 
 > **Note:** When running via Docker, `DB_HOST` in `.env` should be `localhost` for local dev (non-Docker).
 > Docker Compose automatically overrides it to `mysql` (the container name) at runtime — you do not need to change your `.env`.
+> The database is reachable only inside the Compose network. Frontend and backend host ports bind to localhost for a host-based HTTPS reverse proxy.
 
 ### AI / LLM setup
 
@@ -131,7 +134,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 - Immutable submission records — once marked as submitted, cannot be edited or deleted.
 - Submission method selection: manual upload or email (email sending stubbed for Phase 12).
 - Submission history view showing all previous submissions with details.
-- Role-based access: FL, INFO, ADMIN only.
+- Role-based page access: CEO, GM, FL, INFO, HOT, and ADMIN; only FL, INFO, and ADMIN can create or finalize submissions.
 - Automated test script verifying all submission functionality.
 
 ### Previous phases
@@ -140,8 +143,8 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 - **Phase 8 — Signatures & Stamps**: Sign & Stamp workspace in the form editor with drag-and-place CEO/Director signatures and Company Stamp assets, immutable audit log.
 - **Reselect Pages** (post-Phase-8 enhancement): a form's extracted page range can be changed after the fact via the "Reselect Pages" button in the form editor toolbar.
 
-### Next phase
-**Phase 14 — Polish & Hardening** is next. Phase 13 archive is complete.
+### Current phase
+**Phase 14 — Polish & Hardening** is in progress. Phase 13 archive is complete.
 
 | Phase | Name                                                  | Implementation | Testing     |
 |-------|-------------------------------------------------------|----------------|-------------|
@@ -159,7 +162,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 | 11    | Final Submission                                      | ✅ Complete    | ✅ Complete |
 | 12    | Email Alerts                                          | ✅ Complete    | ✅ Complete |
 | 13    | Past Tenders & Audit Archive                          | ✅ Complete    | ✅ Complete |
-| 14    | Polish & Hardening                                    | ⏳ Pending     | ⏳ Pending  |
+| 14    | Polish & Hardening                                    | 🔄 In progress | ⏳ Pending  |
 | 15    | WhatsApp Alerts                                       | ⏳ Pending     | ⏳ Pending  |
 
 ## Environment variables

@@ -16,6 +16,7 @@ import auditLogRoutes from './routes/auditLog.js';
 import assemblyRoutes from './routes/assembly.js';
 import submissionRoutes from './routes/submission.js';
 import notificationRoutes from './routes/notifications.js';
+import fileRoutes from './routes/files.js';
 import { startDeadlineReminderScheduler, startDocumentExpiryScheduler } from './services/alertService.js';
 import User from './models/User.js';
 import Tender from './models/Tender.js';
@@ -68,8 +69,17 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = express();
 const PORT = process.env.PORT || 5005;
 
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3005' }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', async (req, res) => {
   let dbStatus = 'ok';
@@ -78,7 +88,8 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     dbStatus = `error: ${err.message}`;
   }
-  res.json({ status: 'ok', message: 'Hello from BSI Procurement API', db: dbStatus });
+  res.status(dbStatus === 'ok' ? 200 : 503)
+    .json({ status: dbStatus === 'ok' ? 'ok' : 'error', message: 'BSI Procurement API', db: dbStatus });
 });
 
 app.use('/api/auth', authRoutes);
@@ -94,7 +105,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/audit-log', auditLogRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/api/files', fileRoutes);
 
 sequelize.sync({ alter: true })
   .then(() => {

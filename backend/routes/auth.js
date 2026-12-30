@@ -3,22 +3,23 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { clearLoginAttempts, loginRateLimit } from '../middleware/loginRateLimit.js';
 
 const router = Router();
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginRateLimit, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
   }
   try {
     const user = await User.findOne({ where: { email: email.toLowerCase().trim() } });
-    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
-    if (!user.is_active) return res.status(403).json({ error: 'Account is deactivated' });
+    if (!user || !user.is_active) return res.status(401).json({ error: 'Invalid credentials' });
 
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) return res.status(401).json({ error: 'Invalid credentials' });
 
+    clearLoginAttempts(req);
     const token = jwt.sign(
       { id: user.id, role: user.role },
       process.env.JWT_SECRET,
@@ -36,7 +37,8 @@ router.post('/login', async (req, res) => {
       },
     });
   } catch (err) {
-    res.status(500).json({ error: 'Login failed', detail: err.message });
+    console.error('Login request failed:', err.message);
+    res.status(500).json({ error: 'Login failed' });
   }
 });
 
