@@ -842,16 +842,31 @@ node scripts/test-all-phases.js
 
 ---
 
+## Phase 13 — Past Tenders & Audit Archive ✅
+
+### What was built
+- `GET /api/tenders/archive` — role-protected search for submitted, rejected, and manually archived tenders
+- Search filters for tender name, reference number, procuring entity, status, and created-date range
+- `GET /api/tenders/:id/archive-detail` — complete tender history with checklist, submissions, users, and audit log
+- Filterable Past Tenders UI with tender selection and detail/history panel
+- Past Tenders navigation restricted to CEO, GM, FL, INFO, HOT, and ADMIN
+
+### Verification
+- Frontend production build passes
+- Docker backend and frontend rebuild and health checks pass
+- Live archive list, combined search/status filter, date filter, submitted-tender detail, and audit filtering were verified
+
+---
+
 ## What's next (roadmap)
 
-Following the spec strictly, the next phase to implement is **Phase 13 — Past Tenders & Audit Archive**. The remaining pipeline is:
+Following the spec strictly, the next phase to implement is **Phase 14 — Polish & Hardening**. The remaining pipeline is:
 
-- **Phase 13 — Past Tenders & Audit Archive**: searchable archive of completed tenders, full audit log viewer (the `GET /api/audit-log` endpoint already exists from Phase 8; this phase builds the browsing UI).
 - **Phase 14 — Polish & Hardening**: error boundaries, mobile responsiveness pass, security hardening, load testing, and deployment checklist.
 - **Phase 15 — WhatsApp Alerts**: Meta Cloud API integration, deadline/escalation cron, in-app notification bell.
 
 ### Immediate next actionable step
-Start **Phase 13** by building the Past Tenders archive page with searchable/filterable tender history and full audit log viewer.
+Start **Phase 14** with validation, error handling, responsive layout, security hardening, backup procedures, and deployment verification.
 
 ### Before testing Phase 8
 No CEO/Director signature or company stamp PNG assets exist yet in `company_documents`. Upload them via the **Company Documents** tab (types: "CEO Signature", "Director Signature", "Company Stamp") before opening the Sign & Stamp workspace on a flattened form.

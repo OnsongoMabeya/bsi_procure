@@ -48,7 +48,7 @@ const NAV = [
     label: 'Past Tenders',
     path: '/past-tenders',
     icon: '🕒',
-    roles: ['CEO', 'GM', 'FL', 'FIN', 'TECH', 'INFO', 'IT', 'HOT', 'ADMIN'],
+    roles: ['CEO', 'GM', 'FL', 'INFO', 'HOT', 'ADMIN'],
   },
   {
     label: 'Settings',

@@ -141,7 +141,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 - **Reselect Pages** (post-Phase-8 enhancement): a form's extracted page range can be changed after the fact via the "Reselect Pages" button in the form editor toolbar.
 
 ### Next phase
-**Phase 13 — Past Tenders & Audit Archive** is next: searchable archive of completed tenders, full audit log viewer.
+**Phase 14 — Polish & Hardening** is next. Phase 13 archive is complete.
 
 | Phase | Name                                                  | Implementation | Testing     |
 |-------|-------------------------------------------------------|----------------|-------------|
@@ -158,7 +158,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 | 10    | Page Serialization                                    | ✅ Complete    | ✅ Complete |
 | 11    | Final Submission                                      | ✅ Complete    | ✅ Complete |
 | 12    | Email Alerts                                          | ✅ Complete    | ✅ Complete |
-| 13    | Past Tenders & Audit Archive                          | ⏳ Next        | ⏳ Pending  |
+| 13    | Past Tenders & Audit Archive                          | ✅ Complete    | ✅ Complete |
 | 14    | Polish & Hardening                                    | ⏳ Pending     | ⏳ Pending  |
 | 15    | WhatsApp Alerts                                       | ⏳ Pending     | ⏳ Pending  |
 

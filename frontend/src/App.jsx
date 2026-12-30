@@ -48,7 +48,7 @@ export default function App() {
             <ProtectedRoute roles={['FL','INFO','ADMIN']}><SubmissionsPage /></ProtectedRoute>
           } />
           <Route path="/past-tenders" element={
-            <ProtectedRoute roles={ALL_ROLES}><PastTendersPage /></ProtectedRoute>
+            <ProtectedRoute roles={['CEO','GM','FL','INFO','HOT','ADMIN']}><PastTendersPage /></ProtectedRoute>
           } />
           <Route path="/settings" element={
             <ProtectedRoute roles={['ADMIN']}><SettingsPage /></ProtectedRoute>

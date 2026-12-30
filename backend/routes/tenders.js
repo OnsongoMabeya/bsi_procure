@@ -5,6 +5,8 @@ import { uploadTenderDoc, uploadChecklistDoc } from '../middleware/upload.js';
 import Tender from '../models/Tender.js';
 import User from '../models/User.js';
 import ChecklistItem from '../models/ChecklistItem.js';
+import AuditLog from '../models/AuditLog.js';
+import Submission from '../models/Submission.js';
 import { convertDocxToPdf, isDocx } from '../utils/convertDocxToPdf.js';
 import { sendFeasibilityNotification } from '../services/alertService.js';
 
@@ -172,6 +174,94 @@ router.get('/documents', async (req, res) => {
 
     docs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
     res.json(docs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Past tenders archive ──────────────────────────────────────────────────────
+router.get('/archive', requireRole('CEO', 'GM', 'FL', 'INFO', 'HOT', 'ADMIN'), async (req, res) => {
+  try {
+    const { search = '', status = '', from = '', to = '' } = req.query;
+    const where = {
+      [Op.or]: [
+        { status: { [Op.in]: ['SUBMITTED', 'REJECTED'] } },
+        { is_archived: true },
+      ],
+    };
+
+    if (search.trim()) {
+      where[Op.and] = [
+        ...(where[Op.and] || []),
+        {
+          [Op.or]: [
+            { name: { [Op.like]: `%${search.trim()}%` } },
+            { reference_number: { [Op.like]: `%${search.trim()}%` } },
+            { procuring_entity: { [Op.like]: `%${search.trim()}%` } },
+          ],
+        },
+      ];
+    }
+    if (status) {
+      where[Op.and] = [
+        ...(where[Op.and] || []),
+        { status },
+      ];
+    }
+    if (from || to) {
+      const dateWhere = {};
+      if (from) dateWhere[Op.gte] = new Date(`${from}T00:00:00`);
+      if (to) dateWhere[Op.lte] = new Date(`${to}T23:59:59`);
+      where.created_at = dateWhere;
+    }
+
+    const tenders = await Tender.findAll({
+      where,
+      order: [['created_at', 'DESC']],
+      include: [
+        { model: User, as: 'creator', attributes: ['id', 'name', 'role'] },
+        { model: User, as: 'approver', attributes: ['id', 'name', 'role'] },
+        { model: Submission, as: 'submissions', attributes: ['id', 'submission_type', 'method', 'submitted_at', 'file_name', 'notes'] },
+      ],
+    });
+    res.json(tenders);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get('/:id/archive-detail', requireRole('CEO', 'GM', 'FL', 'INFO', 'HOT', 'ADMIN'), async (req, res) => {
+  try {
+    const tender = await Tender.findByPk(req.params.id, {
+      include: [
+        { model: User, as: 'creator', attributes: ['id', 'name', 'role'] },
+        { model: User, as: 'approver', attributes: ['id', 'name', 'role'] },
+        {
+          model: ChecklistItem,
+          as: 'checklistItems',
+          include: [
+            { model: User, as: 'assignee', attributes: ['id', 'name', 'role'] },
+            { model: User, as: 'uploader', attributes: ['id', 'name', 'role'] },
+          ],
+          order: [['order_index', 'ASC']],
+        },
+        {
+          model: Submission,
+          as: 'submissions',
+          include: [{ model: User, as: 'submitter', attributes: ['id', 'name', 'role'] }],
+        },
+      ],
+    });
+    if (!tender) return res.status(404).json({ error: 'Tender not found' });
+
+    const auditLog = await AuditLog.findAll({
+      where: { tender_id: tender.id },
+      include: [{ model: User, as: 'user', attributes: ['id', 'name', 'role'] }],
+      order: [['timestamp', 'DESC']],
+      limit: 500,
+    });
+
+    res.json({ tender, checklist: tender.checklistItems || [], submissions: tender.submissions || [], auditLog });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
