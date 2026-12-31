@@ -132,7 +132,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 - SubmissionPanel UI for tender detail page with PDF merge and ZIP creation buttons.
 - SubmissionsPage tab for viewing all submissions across all tenders with filtering.
 - Immutable submission records — once marked as submitted, cannot be edited or deleted.
-- Submission method selection: manual upload or email (email sending stubbed for Phase 12).
+- Submission method selection: manual upload or email (external tender submission email delivery remains stubbed).
 - Submission history view showing all previous submissions with details.
 - Role-based page access: CEO, GM, FL, INFO, HOT, and ADMIN; only FL, INFO, and ADMIN can create or finalize submissions.
 - Automated test script verifying all submission functionality.
@@ -164,6 +164,7 @@ The full phase plan lives in `BSI_Implementation_Phasing_Instructions.md` (kept 
 | 13    | Past Tenders & Audit Archive                          | ✅ Complete    | ✅ Complete    |
 | 14    | Polish & Hardening                                    | 🔄 In progress | 🔄 In progress |
 | 15    | WhatsApp Alerts                                       | ⏳ Pending     | ⏳ Pending     |
+| 16    | Role-Based Dashboard & Operational Insights           | ⏳ Pending     | ⏳ Pending     |
 
 ## Environment variables
 

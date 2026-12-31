@@ -619,7 +619,7 @@ Get a free Gemini API key at <https://aistudio.google.com/apikey>
 - PDF merge combines all serialized documents in assembly order with continuous Bates numbering
 - ZIP creation names files sequentially (01_DocumentName.pdf, 02_DocumentName.pdf, etc.)
 - Tender status automatically changes to SUBMITTED when submission is marked
-- Email sending is stubbed (placeholder for Phase 12 WhatsApp integration)
+- External tender submission email delivery remains stubbed; internal email notifications were implemented in Phase 12
 - Only FL, INFO, and ADMIN roles can access submission functionality
 - Submission history is displayed in reverse chronological order (newest first)
 
@@ -895,9 +895,10 @@ node scripts/test-all-phases.js
 Phase 14's requested hardening slice is implemented. Finish the broader error-handling and validation review before closing Phase 14; then continue with:
 
 - **Phase 15 — WhatsApp Alerts**: Meta Cloud API integration, deadline/escalation cron, in-app notification bell.
+- **Phase 16 — Role-Based Dashboard & Operational Insights**: role-aware tender pipeline, deadlines, assigned work, submissions/activity, and document-expiry summaries.
 
 ### Immediate next actionable step
-Complete Phase 14's cross-module error-handling and validation review, then proceed to Phase 15.
+Complete Phase 14's cross-module error-handling and validation review, then implement Phases 15 and 16 in order.
 
 ### Before testing Phase 8
 No CEO/Director signature or company stamp PNG assets exist yet in `company_documents`. Upload them via the **Company Documents** tab (types: "CEO Signature", "Director Signature", "Company Stamp") before opening the Sign & Stamp workspace on a flattened form.
